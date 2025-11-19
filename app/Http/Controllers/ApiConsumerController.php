@@ -15,19 +15,19 @@ class ApiConsumerController extends Controller
 
   public function index()
   {
-    $users = $this->api->getUsers();
-    return view('users', compact('users'));
-  }
+    $usuarios = $this->api->getUsers();
+    $posts = $this->api->getPosts();
+    $comments = $this->api->getComments();
 
-  public function showPosts($userId)
-  {
-    $posts = $this->api->getUserPosts($userId);
-    return view('posts', compact('posts'));
-  }
+    // Agregar posts y comentarios a cada usuario
+    foreach ($usuarios as &$usuario) {
+      $usuarioPosts = array_filter($posts, fn($post) => $post['userId'] == $usuario['id']);
+      foreach ($usuarioPosts as &$post) {
+        $post['comments'] = array_filter($comments, fn($c) => $c['postId'] == $post['id']);
+      }
+      $usuario['posts'] = $usuarioPosts;
+    }
 
-  public function showComments($postId)
-  {
-    $comments = $this->api->getPostComments($postId);
-    return view('comments', compact('comments'));
+    return view('usuarios', compact('usuarios'));
   }
 }
